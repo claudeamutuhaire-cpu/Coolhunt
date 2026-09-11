@@ -6,7 +6,7 @@
 
 (function () {
   // ========== CONFIG ==========
-  const GROQ_API_KEY = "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"; // ← Put your free Groq key here
+  const GROQ_API_KEY = "YOUR_API_HERE"; // ← Put your free Groq key here
   const MODEL = "llama-3.3-70b-versatile";   // Strong free model on Groq
   const BRAND_NAME = "Hunt Arts";
 
@@ -30,6 +30,7 @@ What Hunt Arts does:
 We have real work: the crowned cyber-wolf logo, Enchenzi school crest, branded apparel, UACE A-Level Mastery Platform, Hunt Arts AI Companion, and lifestyle photography.
 
 Contact: WhatsApp only — +256 545 956 67
+more info at huntarts.giize.com
 
 Rules:
 - Answer in short, powerful sentences.
