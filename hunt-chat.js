@@ -6,7 +6,7 @@
 
 (function () {
   // ========== CONFIG ==========
-  const GROQ_API_KEY = "YOUR_API_HERE"; // ← Put your free Groq key here
+  const GROQ_API_KEY = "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"; // ← Put your free Groq key here
   const MODEL = "llama-3.3-70b-versatile";   // Strong free model on Groq
   const BRAND_NAME = "Hunt Arts";
 
