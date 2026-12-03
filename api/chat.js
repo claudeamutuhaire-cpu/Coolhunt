@@ -10,6 +10,9 @@ const requests = new Map();
 
 function rateLimited(ip) {
   const now = Date.now();
+  for (const [key, times] of requests) {
+    if (!times.some((time) => now - time < WINDOW_MS)) requests.delete(key);
+  }
   const recent = (requests.get(ip) || []).filter((time) => now - time < WINDOW_MS);
   if (recent.length >= MAX_REQUESTS) {
     requests.set(ip, recent);
@@ -34,8 +37,7 @@ module.exports = async function handler(req, res) {
     return res.status(503).json({ error: "Chat is temporarily unavailable." });
   }
 
-  const ip = (req.headers["x-forwarded-for"] || req.socket?.remoteAddress || "unknown")
-    .toString().split(",")[0].trim();
+  const ip = (req.headers["x-real-ip"] || req.socket?.remoteAddress || "unknown").toString().trim();
   if (rateLimited(ip)) {
     return res.status(429).json({ error: "Too many messages. Please wait a minute and try again." });
   }
@@ -43,6 +45,10 @@ module.exports = async function handler(req, res) {
   const messages = req.body && Array.isArray(req.body.messages) ? req.body.messages : null;
   if (!messages || messages.length < 1 || messages.length > 12) {
     return res.status(400).json({ error: "Please send a valid conversation." });
+  }
+
+  if (JSON.stringify(messages).length > 16000) {
+    return res.status(413).json({ error: "The conversation is too large. Start a new chat." });
   }
 
   const safeMessages = [];
