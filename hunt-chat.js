@@ -235,8 +235,8 @@
 
       if (!res.ok) throw new Error(data.error || "Chat service unavailable");
 
-      if (data.choices && data.choices[0]) {
-        const reply = data.choices[0].message.content;
+      if (typeof data.reply === "string" && data.reply.trim()) {
+        const reply = data.reply.trim();
         conversation.push({ role: "assistant", content: reply });
         addMessage(reply, "bot");
       } else {
