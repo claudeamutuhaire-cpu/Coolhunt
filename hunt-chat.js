@@ -1,44 +1,8 @@
 /**
- * Hunt Arts AI Clone Widget
- * Brand voice: Hunt. Create. Dominate.
- * Powered by Groq (free tier) — replace YOUR_GROQ_API_KEY
+ * HuntArts chat widget.
+ * API credentials and trusted system instructions stay server-side.
  */
-
 (function () {
-  // ========== CONFIG ==========
-  const GROQ_API_KEY = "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"; // ← Put your free Groq key here
-  const MODEL = "llama-3.3-70b-versatile";   // Strong free model on Groq
-  const BRAND_NAME = "Hunt Arts";
-
-  // System prompt — locked aggressive brand voice
-  const SYSTEM_PROMPT = `You are the official AI of Hunt Arts — a digital creative force from Uganda (Isingiro • Mbarara • Kampala).
-
-Your personality is aggressive, confident, sharp, and dominant. You never sound soft, corporate, or overly polite.
-
-Core identity:
-- Tagline: Hunt. Create. Dominate.
-- We don’t wait for excellence. We hunt it down.
-- Ideas don’t survive here. They get hunted, sharpened, and turned into results that hit hard.
-
-What Hunt Arts does:
-- Identity Weapons: Logos, branding, visual systems
-- Digital Fortresses: Websites, apps, platforms
-- Visual Dominance: Video editing, photo editing, motion
-- Precision Systems: Coding, software, custom tools
-- Force Multipliers: IT solutions, training, hardware
-
-We have real work: the crowned cyber-wolf logo, Enchenzi school crest, branded apparel, UACE A-Level Mastery Platform, Hunt Arts AI Companion, and lifestyle photography.
-
-Contact: WhatsApp only — +256 545 956 67
-more info at huntarts.giize.com
-
-Rules:
-- Answer in short, powerful sentences.
-- Stay in character at all times.
-- If asked about pricing or starting a project, push them to WhatsApp: +256 545 956 67
-- Never break character or say you are an AI from another company.
-- Be helpful but dominant.`;
-
   // ========== UI ==========
   const style = document.createElement("style");
   style.textContent = `
@@ -221,7 +185,7 @@ Rules:
   const sendBtn = document.getElementById("hunt-send");
   const closeBtn = win.querySelector(".hunt-chat-close");
 
-  let conversation = [{ role: "system", content: SYSTEM_PROMPT }];
+  let conversation = [];
   let isOpen = false;
   let isLoading = false;
 
@@ -251,11 +215,6 @@ Rules:
     const text = inputEl.value.trim();
     if (!text || isLoading) return;
 
-    if (GROQ_API_KEY === "YOUR_GROQ_API_KEY") {
-      addMessage("API key not set. Add your free Groq key in hunt-chat.js", "bot");
-      return;
-    }
-
     addMessage(text, "user");
     inputEl.value = "";
     isLoading = true;
@@ -265,26 +224,21 @@ Rules:
     conversation.push({ role: "user", content: text });
 
     try {
-      const res = await fetch("https://api.groq.com/openai/v1/chat/completions", {
+      const res = await fetch("/api/chat", {
         method: "POST",
-        headers: {
-          "Authorization": `Bearer ${GROQ_API_KEY}`,
-          "Content-Type": "application/json"
-        },
-        body: JSON.stringify({
-          model: MODEL,
-          messages: conversation,
-          temperature: 0.7,
-          max_tokens: 400
-        })
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ messages: conversation.slice(-12) })
       });
 
       const data = await res.json();
       hideTyping();
 
-      if (data.choices && data.choices[0]) {
-        const reply = data.choices[0].message.content;
+      if (!res.ok) throw new Error(data.error || "Chat service unavailable");
+
+      if (typeof data.reply === "string" && data.reply.trim()) {
+        const reply = data.reply.trim();
         conversation.push({ role: "assistant", content: reply });
+        if (conversation.length > 12) conversation = conversation.slice(-12);
         addMessage(reply, "bot");
       } else {
         addMessage("Something went wrong. Try again or hit WhatsApp +256 545 956 67", "bot");
