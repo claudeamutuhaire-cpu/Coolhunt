@@ -238,6 +238,7 @@
       if (typeof data.reply === "string" && data.reply.trim()) {
         const reply = data.reply.trim();
         conversation.push({ role: "assistant", content: reply });
+        if (conversation.length > 12) conversation = conversation.slice(-12);
         addMessage(reply, "bot");
       } else {
         addMessage("Something went wrong. Try again or hit WhatsApp +256 545 956 67", "bot");
